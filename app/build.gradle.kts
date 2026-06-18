@@ -1,13 +1,7 @@
-// REFERENCE ONLY — align plugin/library versions with the Android Studio generated
-// project and latest stable. Kotlin 2.0+ requires the Compose compiler Gradle plugin
-// (org.jetbrains.kotlin.plugin.compose). The version numbers below are PLACEHOLDERS:
-// bump Media3 / Wear Compose / activity-compose / compose-bom to current and let Gradle
-// resolution confirm them.
-
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose") // Kotlin 2.0+
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose) // Kotlin 2.0+ Compose compiler plugin
 }
 
 android {
@@ -24,7 +18,12 @@ android {
 
     buildTypes {
         release {
+            // Sideloaded app — no shrinking for now (keeps the build simple to reason about).
             isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 
@@ -38,18 +37,22 @@ android {
 }
 
 dependencies {
-    // --- Media3 (use latest stable; bump as needed) ---
-    val media3 = "1.4.1"
-    implementation("androidx.media3:media3-exoplayer:$media3")
-    implementation("androidx.media3:media3-session:$media3")
-    implementation("androidx.media3:media3-ui:$media3") // optional PlayerView/controls
+    implementation(libs.androidx.core.ktx)
 
-    // --- Compose / Wear Compose (use latest stable) ---
-    implementation(platform("androidx.compose:compose-bom:2024.09.00"))
-    implementation("androidx.activity:activity-compose:1.9.2")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    // Wear Compose — add the current versions; alpha pin below is a placeholder:
-    implementation("androidx.wear.compose:compose-foundation:1.4.0")
-    implementation("androidx.wear.compose:compose-material3:1.0.0-alpha28")
+    // --- Media3 (plain ExoPlayer + MediaSession; no Horologist wrapper — CLAUDE.md #1) ---
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
+
+    // --- Compose ---
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+
+    // --- Wear Compose (ready for the on-watch file picker — CLAUDE.md TODO) ---
+    implementation(libs.androidx.wear.compose.foundation)
+    implementation(libs.androidx.wear.compose.material)
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
 }
