@@ -1,0 +1,47 @@
+[versions]
+# --- Build tooling ---
+# AGP 8.7.x supports compileSdk 35 and requires Gradle 8.9+ (wrapper is pinned to 8.11.1).
+# Kotlin 2.0+ drives the Compose compiler via the org.jetbrains.kotlin.plugin.compose plugin
+# (its version always matches the Kotlin version — no separate composeOptions block needed).
+# NOTE: these are verified-to-exist, mutually compatible stable versions. They can be bumped
+# to the latest stable in Android Studio (SDK/Google Maven aren't reachable from this sandbox
+# to auto-resolve "latest").
+agp = "8.7.3"
+kotlin = "2.0.21"
+
+# --- AndroidX ---
+coreKtx = "1.13.1"
+activityCompose = "1.9.3"
+composeBom = "2024.10.01"
+wearCompose = "1.4.0"
+
+# --- Media3 / ExoPlayer ---
+media3 = "1.5.1"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+
+# Compose (versions come from the BOM, so no version.ref on the BOM-managed artifacts)
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+
+# Wear Compose — present so the on-watch file picker (see CLAUDE.md TODO) can be built.
+# Material3 for Wear is intentionally omitted for now: the current UI uses none of it and its
+# coordinate was still pre-1.0 alpha; add androidx.wear.compose:compose-material3 when needed.
+androidx-wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearCompose" }
+androidx-wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version.ref = "wearCompose" }
+
+# Media3 — plain ExoPlayer + MediaSession (NOT Horologist's media3 backend; see CLAUDE.md
+# decision #1). media3-ui/PlayerView is deliberately not used — the UI attaches a raw
+# SurfaceView straight to the player (see CLAUDE.md "Why direct-to-player").
+androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

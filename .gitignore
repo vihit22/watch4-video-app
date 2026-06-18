@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+captures/
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+
+# Local SDK location (machine-specific — Android Studio regenerates this on first open)
+local.properties
+
+# Build outputs
+*.apk
+*.aab
+
+# Native build
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
